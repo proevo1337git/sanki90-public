@@ -1,0 +1,88 @@
+pies_gra.glb - GOTOWE I SPRAWDZONE (tego pliku juz nie zmieniam)
+
+TROJKATY  razem 12 830: Pies 12 102 (cialo, oczy, powieki, nos, pazury - jedna siatka), Obroza 728
+ROZMIAR   1,76 MB, bez Draco/meshopt, bez rozszerzen, tekstury osadzone
+UKLAD     metry, y w gore, pies patrzy w -z, lapy na y = 0, srodek x = 0; pysk z = -0.49, koniec ogona z = +0.46, czubek glowy y = 0.64
+
+WEZLY
+  Szkielet -> miednica (korzen kosci), Pies (SkinnedMesh), Obroza (SkinnedMesh, 3 materialy)
+  Zadny wezel nie ma obrotu ani skali.
+
+KOSCI (33): nazwa, rodzic, polozenie stawu x y z w metrach w pozie spoczynkowej (l = lewa strona psa = -x, p = prawa = +x)
+  miednica       Szkielet         0.0000   0.4200   0.1900
+  kreg1          miednica         0.0000   0.4200   0.1900
+  kreg2          kreg1            0.0000   0.4300   0.0700
+  klatka         kreg2            0.0000   0.4250  -0.0500
+  szyja1         klatka           0.0000   0.4250  -0.1500
+  szyja2         szyja1           0.0000   0.4800  -0.2250
+  glowa          szyja2           0.0000   0.5500  -0.2950
+  zuchwa         glowa            0.0000   0.5020  -0.3450
+  ucho_l         glowa           -0.0580   0.6000  -0.2960
+  ucho_p         glowa            0.0580   0.6000  -0.2960
+  ogon1          miednica         0.0000   0.4220   0.2860
+  ogon2          ogon1            0.0000   0.3830   0.3200
+  ogon3          ogon2            0.0000   0.3340   0.3400
+  ogon4          ogon3            0.0000   0.2930   0.3620
+  ogon5          ogon4            0.0000   0.2660   0.4020
+  lopatka_l      klatka          -0.0700   0.4550  -0.1250
+  ramie_l        lopatka_l       -0.0800   0.3350  -0.2050
+  przedramie_l   ramie_l         -0.0840   0.2520  -0.1300
+  srodrecze_l    przedramie_l    -0.0850   0.0980  -0.1450
+  lopatka_p      klatka           0.0700   0.4550  -0.1250
+  ramie_p        lopatka_p        0.0800   0.3350  -0.2050
+  przedramie_p   ramie_p          0.0840   0.2520  -0.1300
+  srodrecze_p    przedramie_p     0.0850   0.0980  -0.1450
+  lapa_pl        srodrecze_l     -0.0865   0.0400  -0.1630
+  lapa_pp        srodrecze_p      0.0865   0.0400  -0.1630
+  udo_l          miednica        -0.0650   0.3900   0.2350
+  podudzie_l     udo_l           -0.0790   0.2600   0.1980
+  srodstopie_l   podudzie_l      -0.0885   0.1340   0.3090
+  udo_p          miednica         0.0650   0.3900   0.2350
+  podudzie_p     udo_p            0.0790   0.2600   0.1980
+  srodstopie_p   podudzie_p       0.0885   0.1340   0.3090
+  lapa_tl        srodstopie_l    -0.0925   0.0440   0.2940
+  lapa_tp        srodstopie_p     0.0925   0.0440   0.2940
+
+OBROTY
+  Kazdy staw ma w spoczynku obrot zerowy, a jego osie to osie swiata. Wystarczy ustawic bone.rotation.
+  +x: to, co wystaje do przodu (-z), idzie w gore; to, co zwisa w dol, idzie do przodu.
+      Czyli: noga do przodu = lopatka/ramie/udo +x; glowa w dol = szyja/glowa -x; otwarcie pyska = zuchwa -x (do ok. -0.38 rad).
+  Lokiec (przedramie) zgina sie w +x, nadgarstek (srodrecze) w -x, kolano (podudzie) w -x, staw skokowy (srodstopie) w +x.
+  +y: przod w lewo (glowa/szyja w lewo psa); ogon +y wychyla koncowke w prawo psa.
+  miednica i kreg1 maja staw w tym samym punkcie: miednica rusza calym psem, kreg1 tylko przodem.
+
+SPRAWDZONE POZY (import w osobnym procesie; stopnie wokol x, katy wzgledem rodzica)
+  galop wyciagniety: lopatka +15, ramie +45, przedramie -10, udo -45, podudzie +5, kreg1 +8, kreg2 +8, szyja1 -10
+  galop skupiony:    ramie -45, przedramie +80, srodrecze -40, udo +45, podudzie -60, srodstopie +50, kreg1 -20, kreg2 -20
+  glowa w dol:       szyja1 -25, szyja2 -25, glowa -15, zuchwa -22
+  ogon w bok:        ogon1 25, ogon2 25, ogon3 15 (wokol y)
+  siad:              miednica +49 i przesunieta o -0.299 m w y; kreg1 +4, kreg2 +4; udo +31, podudzie -108, srodstopie +106, lapa_t -78;
+                     lopatka -27, ramie -29; szyja1 -17, szyja2 -17, glowa -15; ogon1 -29, ogon2 -12
+
+COLOR_0 = DLUGOSC SIERSCI, NIE KOLOR
+  r = g = b = dlugosc 0..1, gdzie 1 = 4 cm; a = 1. Uint16 znormalizowany, 4 skladowe.
+  Mediany: lapy 0.14, grzbiet 0.50, udo 0.55, szyja i piers 0.58, ogon 0.96; oczy, powieki, nos, pazury, opuszki, wnetrze pyska i obroza = 0.
+  UWAGA: GLTFLoader sam wlacza material.vertexColors i mnozy teksture przez COLOR_0 (oczy i obroza robia sie czarne).
+  Po wczytaniu trzeba ustawic material.vertexColors = false we wszystkich 4 materialach i czytac atrybut "color" we wlasnym shaderze.
+  Siatka jest juz wypchnieta o ok. 16% dlugosci siersci, a pod obroza dlugosc wynosi 0. Powloki tuz przy obrozy moga ja lekko przykryc.
+
+TEKSTURY
+  pies_kolor 1024 JPEG sRGB (kolor siersci z kierunkiem wlosa, bez swiatla i cieni), pies_normalne 1024 JPEG (OpenGL, +Y),
+  pies_szorstkosc 512 PNG (kanal G), obroza 64 PNG powtarzalna.
+  W teksturze oka jest namalowany maly blik, bo wieczorem nie ma czego odbic. Szorstkosc oka 0.16.
+
+WAGI
+  Najwyzej 4 kosci na wierzcholek, suma 1. Obroza jest sztywna: 50% szyja1 + 50% szyja2.
+
+ZNANE OGRANICZENIA
+  - Jezyka i zebow nie ma; wnetrze pyska to gladka ciemnorozowa powierzchnia.
+  - Przy ramie +45 punkt barku wystaje przed piers (widac z boku). Mniejszy kat ramie, a wiekszy lopatka daje lagodniejszy ksztalt.
+  - UV: nakladanie 0,015% tekseli (na krawedziach wysp).
+
+DO GRY IDZIE WERSJA PO popraw_wagi.py
+  python popraw_wagi.py   ->   ..\Gra\dane\pies.glb
+  Wygladza skorowanie w barkach, pachach, udach i kolanach (atrybuty _C0.._C3, czytane przez PIES_V). Ten plik (pies_gra.glb) zostaje bez zmian.
+  Obniza tez dwa stawy przednich nog, bo nadgarstek na 39% wysokosci lokcia zginal sie jak u jelenia. W grze obowiazuja polozenia (prawa strona, lewa ma -x):
+    srodrecze_p   0.0858   0.0680  -0.1500   (bylo 0.0850 0.0980 -0.1450)
+    lapa_pp       0.0867   0.0300  -0.1660   (bylo 0.0865 0.0400 -0.1630)
+  Wagi przedramienia, srodrecza i lapy sa dzielone od nowa wzdluz nogi, podeszwa cala nalezy do lapy. Ksztalt siatki w spoczynku jest ten sam.

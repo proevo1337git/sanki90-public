@@ -1,0 +1,8 @@
+* text=auto
+*.bat text eol=crlf
+*.html -diff
+*.blend binary
+*.bin binary
+*.webp binary
+*.mp3 binary
+*.sh text eol=lf

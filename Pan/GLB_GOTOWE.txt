@@ -1,0 +1,82 @@
+pan_gra.glb - GOTOWE I SPRAWDZONE
+
+TROJKATY  razem 18 821: Pan 17 591 (cialo, ubranie, buty - jedna siatka), Pan_wlosy 1 230 (karty: futro, wasy, siwe wlosy; brwi sa w teksturze)
+ROZMIAR   2,32 MB, bez Draco/meshopt, bez rozszerzen, tekstury osadzone
+UKLAD     metry, y w gore, twarz w -z, podeszwy na y = 0, srodek x = 0; wzrost 1.75, rozpietosc rak x = -0.69..0.69, z = -0.26..0.18
+
+WEZLY
+  Szkielet -> miednica (korzen kosci), Pan (SkinnedMesh), Pan_wlosy (SkinnedMesh)
+  Zadny wezel nie ma obrotu ani skali.
+
+MATERIALY
+  Pan        nieprzezroczysty, jednostronny
+  Pan_wlosy  alphaMode MASK (alphaTest) i dwustronny - oba ustawienia sa potrzebne, takze w cieniach
+
+KOSCI (31): nazwa, rodzic, polozenie stawu x y z w metrach w pozie spoczynkowej (l = lewa strona pana = -x, p = prawa = +x)
+  miednica       Szkielet         0.0000   0.9300   0.0200
+  kreg1          miednica         0.0000   1.0100   0.0250
+  kreg2          kreg1            0.0000   1.1300   0.0300
+  klatka         kreg2            0.0000   1.2500   0.0350
+  bark_l         klatka          -0.0400   1.4150   0.0250
+  ramie_l        bark_l          -0.1860   1.3660   0.0450
+  przedramie_l   ramie_l         -0.4040   1.1520   0.0340
+  dlon_l         przedramie_l    -0.5740   1.0320  -0.0540
+  kciuk1_l       dlon_l          -0.5830   1.0090  -0.0930
+  kciuk2_l       kciuk1_l        -0.5860   0.9700  -0.1340
+  palce1_l       dlon_l          -0.6300   0.9840  -0.0930
+  palce2_l       palce1_l        -0.6590   0.9430  -0.0950
+  bark_p         klatka           0.0400   1.4150   0.0250
+  ramie_p        bark_p           0.1860   1.3660   0.0450
+  przedramie_p   ramie_p          0.4040   1.1520   0.0340
+  dlon_p         przedramie_p     0.5740   1.0320  -0.0540
+  kciuk1_p       dlon_p           0.5830   1.0090  -0.0930
+  kciuk2_p       kciuk1_p         0.5860   0.9700  -0.1340
+  palce1_p       dlon_p           0.6300   0.9840  -0.0930
+  palce2_p       palce1_p         0.6590   0.9430  -0.0950
+  szyja          klatka           0.0000   1.4550   0.0050
+  glowa          szyja            0.0000   1.5200  -0.0150
+  zuchwa         glowa            0.0000   1.5360  -0.0460
+  udo_l          miednica        -0.1020   0.9000   0.0150
+  podudzie_l     udo_l           -0.1200   0.4900   0.0100
+  stopa_l        podudzie_l      -0.1260   0.1050   0.0350
+  palce_stopy_l  stopa_l         -0.1499   0.0320  -0.0804
+  udo_p          miednica         0.1020   0.9000   0.0150
+  podudzie_p     udo_p            0.1200   0.4900   0.0100
+  stopa_p        podudzie_p       0.1260   0.1050   0.0350
+  palce_stopy_p  stopa_p          0.1499   0.0320  -0.0804
+
+OBROTY
+  Kazdy staw ma w spoczynku obrot zerowy, a jego osie to osie swiata. Wystarczy ustawic bone.rotation (kolejnosc XYZ, jak domyslnie w three.js).
+  +x: to, co zwisa w dol, idzie do przodu; to, co stoi w gore, odchyla sie do tylu.
+      Noga do przodu = udo +x, kolano (podudzie) zgina sie w -x, czubek stopy w gore = stopa +x, glowa i tulow w dol = -x, otwarcie ust = zuchwa -x (sprawdzone -9 st.).
+  +y: przod w lewo (glowa, szyja, kreg2).
+  z:  reka w dol = ramie_p -z, ramie_l +z. Rece w spoczynku sa odstawione na boki jak na zdjeciu, wiec do stania trzeba je opuscic.
+      Zginanie palcow w piesc: palce1_p, palce2_p -z; po lewej +z.
+  Lokiec zgina sie w +x, gdy reka jest opuszczona.
+
+SPRAWDZONE POZY (import w osobnym procesie; stopnie, Euler XYZ, wzgledem rodzica; niewymienione kosci = 0)
+  Te same katy przeliczono drugi raz poza Blenderem, wprost z danych GLB: najnizszy punkt kazdej stopy lezy od -0,05 do +0,13 cm od podlogi.
+  rece w dol:  bark_p (0,0,-5), bark_l (0,0,5), ramie_p (0,0,-38), ramie_l (0,0,38)
+  chod, prawa noga z przodu (druga faza lustrzanie):  miednica przesunieta o -0.046 m w y i obrocona (0,-4,0); kreg2 (0,5,0)
+               udo_p 27, podudzie_p -9, stopa_p -6;  udo_l -20, podudzie_l -12, stopa_l 4, palce_stopy_l 26  (wokol x)
+               barki jak wyzej; ramie_p (-24,0,-38), ramie_l (20,0,38), przedramie_p (12,0,0), przedramie_l (26,0,0)
+  grozenie prawa piescia:  bark_p (0,0,10), ramie_p (0,52,34), przedramie_p (25.7,-12.6,68.6), palce1_p (0,0,-78), palce2_p (0,0,-95), kciuk 0
+               kreg2 (-4,4,0), glowa (-4,0,0), zuchwa (-9,0,0); bark_l (0,0,5), ramie_l (0,0,38), przedramie_l (14,0,0)
+  siad na lawce 0,44 m:  miednica przesunieta o -0.373 m w y; kreg1 (-3,0,0), kreg2 (-5,0,0), glowa (-3,0,0)
+               udo_p (84,-0.5,5), udo_l (84,0.5,-5), podudzie (-86,0,0), stopa (2,0,0)
+               bark_p (0,0,-4.6), ramie_p (20,0,-35), przedramie_p (51.1,10.2,-12.4), dlon_p (-67.1,17.2,44.7), palce1_p (0,0,-18); lewa: y i z z przeciwnym znakiem
+
+TEKSTURY
+  pan_gra_kolor JPEG sRGB, pan_gra_normalne JPEG (OpenGL, +Y), pan_gra_szorst JPEG (kanal G), pan_wlosy 512 PNG z alfa.
+  Kolor pochodzi z rzutu zdjecia, z ktorego usunieto wieksze swiatla i cienie. Drobne resztki zostaly (jasniejsze smugi na sztruksach, ciemniejsze bruzdy twarzy).
+
+WAGI
+  Najwyzej 4 kosci na wierzcholek, suma 1.
+
+ZNANE OGRANICZENIA
+  - Palce sa jedna grupa (4 razem) plus kciuk; piesc jest uproszczona i z bliska wyglada topornie.
+  - Zebow, jezyka i ruchomych powiek nie ma. Zuchwe otwierac tylko troche.
+  - W siadzie poly kurtki koncza sie na poczatku ud, nie ukladaja sie na nich. W chodzie dol kurtki unosi sie nad przednim udem i widac ciemny spod.
+  - Futro to karty: z odleglosci ponizej ok. 1 m widac pojedyncze kepki (troche jak strzecha).
+  - Krawedzie nogawek i butow sa z bliska lekko kanciaste.
+  - Poz z rekami nad glowa, biegu i kleczenia nie sprawdzano. W samej grze (three.js) modelu tez jeszcze nie uruchamiano.

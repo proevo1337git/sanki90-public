@@ -1,0 +1,1 @@
+{ "name": "osiedle-zima", "private": true, "type": "module", "scripts": { "buduj": "node pakuj.mjs" }, "dependencies": { "three": "0.188.0" }, "devDependencies": { "esbuild": "^0.28.0" } }

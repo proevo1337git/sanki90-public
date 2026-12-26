@@ -1,0 +1,15 @@
+# Nartosanki do gry z Nartosanki/tekstury/gra_*.png i gra.glb (zrobionych przez eksport_gry.py): nar_kolor.webp = barwa z zacienieniem, nar_dane.webp = R, G normalna, B szorstkość,
+# nartosanki.glb = ta sama siatka na liczbach całkowitych (położenie w metrach / 32767; w normalnej w = znaczniki: 0..3 = metal + 2 * część skrętna).
+import os, json, struct, numpy as np
+from PIL import Image
+TU = os.path.dirname(os.path.abspath(__file__)); Z = os.path.join(TU, '../../Nartosanki/tekstury'); C = os.path.join(TU, '../dane'); wez = lambda n: np.asarray(Image.open(os.path.join(Z, f'gra_{n}.png')).convert('RGB'), np.float32) / 255
+k = wez('kolor'); ao = wez('ao')[..., :1]; lin = np.where(k <= .04045, k / 12.92, ((k + .055) / 1.055) ** 2.4) * (.25 + .75 * ao); k = np.where(lin <= .0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - .055)
+n = wez('normalna') * 2 - 1; z = np.maximum(n[..., 2:], .35); d = np.concatenate([.5 + (n[..., :1] / z).clip(-1, 1) / 2, .5 + (n[..., 1:2] / z).clip(-1, 1) / 2, wez('szorstkosc')[..., :1]], -1)
+for q, t, j in (('nar_kolor', k, 90), ('nar_dane', d, 88)): p = os.path.join(C, q + '.webp'); Image.fromarray((t.clip(0, 1) * 255 + .5).astype(np.uint8)).save(p, quality=j, method=6); print(q, t.shape, os.path.getsize(p))
+b = open(os.path.join(Z, 'gra.glb'), 'rb').read(); m = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + m]); bin_ = b[28 + m:]; P = J['meshes'][0]['primitives'][0]; assert len(J['meshes'][0]['primitives']) == 1
+def acc(i): a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; k = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[a['type']]; return np.frombuffer(bin_, {5126: np.float32, 5125: np.uint32, 5123: np.uint16}[a['componentType']], a['count'] * k, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, k)
+A = P['attributes']; p, n, u, f = (acc(A[q]) for q in ('POSITION', 'NORMAL', 'TEXCOORD_0', 'TEXCOORD_1')); f = np.stack([f[:, 0], 1 - f[:, 1]], 1).round(); i = acc(P['indices']).ravel(); assert np.abs(p).max() < 1 and len(p) < 65536, len(p)
+cz = [(np.c_[p * 32767, p[:, 0] * 0].round().astype(np.int16), 5122, 'VEC4', True), (np.c_[n * 127, f[:, 0] + 2 * f[:, 1]].round().astype(np.int8), 5120, 'VEC4', False), ((u.clip(0, 1) * 65535).round().astype(np.uint16), 5123, 'VEC2', True), (i.astype(np.uint16), 5123, 'SCALAR', False)]; dane = b''; V, K = [], []
+for a, t, q, nz in cz: r = a.tobytes(); V.append(dict(buffer=0, byteOffset=len(dane), byteLength=len(r))); K.append(dict(bufferView=len(V) - 1, componentType=t, count=len(a), type=q, normalized=nz)); dane += r + bytes(-len(r) % 4)
+j = json.dumps(dict(asset=dict(version='2.0'), buffers=[dict(byteLength=len(dane))], bufferViews=V, accessors=K, meshes=[dict(primitives=[dict(attributes=dict(POSITION=0, NORMAL=1, TEXCOORD_0=2), indices=3)])])).encode(); j += b' ' * (-len(j) % 4)
+q = struct.pack('<4sIII4s', b'glTF', 2, 28 + len(j) + len(dane), len(j), b'JSON') + j + struct.pack('<I4s', len(dane), b'BIN\0') + dane; open(os.path.join(C, 'nartosanki.glb'), 'wb').write(q); print('nartosanki.glb', len(p), 'wierzcholkow', len(i) // 3, 'trojkatow', len(q), 'skretnych', int(f[:, 1].sum()), 'metal', int(f[:, 0].sum()))

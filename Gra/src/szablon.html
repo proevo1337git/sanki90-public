@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Sanki ’90</title>
+<script>{{ADRES}}</script>
+<link rel="icon" href="{{IKONA}}">
+<style>
+@font-face{font-family:Montserrat;font-weight:500;src:url({{KROJ_500}}) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:700;src:url({{KROJ_700}}) format("woff2")}
+/* Wszystko białe i bez apli: znak, linia stoku i tekst leżą wprost na obrazie. Czytelność daje przyciemnienie samej sceny (gra.js: przyc) i miękki cień. */
+:root{color-scheme:dark;--b:#fff;--odstep:clamp(24px,4.4cqw,76px);--strz:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11H26M17 3l9 8l-9 8'/%3E%3C/svg%3E");--mask:url("{{SANKI_MASKA}}")}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:var(--b);font:500 16px/1.45 Montserrat,"Segoe UI",sans-serif;overflow:hidden}
+/* wymiary liczą się od strony, nie od okna: na telefonie trzymanym pionowo strona leży obrócona (dotyk.js) */
+body{container-type:size;width:100vw;height:100dvh}:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}:root.obrot{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px)}
+.obrot body,.obrot dialog.ekran{position:fixed;inset:auto;left:0;top:0;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+.dotyk body{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}[hidden]{display:none!important}h2,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+.ukryty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#kadr{display:block;touch-action:none;outline:0}:focus-visible{outline:2px solid var(--b);outline-offset:6px}
+kbd{font:inherit;font-weight:700}
+
+/* wybór: sam tekst, przy zaznaczonej pozycji stają sanki z logo */
+.wybor{display:grid;justify-items:start;gap:2px}
+.wybor button{display:flex;align-items:center;background:none;border:0;padding:9px 0;font-weight:700;font-size:clamp(21px,1.7cqw,27px);line-height:1.15;cursor:pointer;opacity:.8}
+.wybor button::before{content:"";width:0;height:20px;margin-bottom:-4px;background:var(--b);mask:var(--mask) left center/62px 20px no-repeat;transition:width .2s cubic-bezier(.3,0,.2,1)}
+.wybor button:focus{opacity:1;outline:0}.wybor button:focus::before{width:78px}.wybor button:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+
+.ekran{position:fixed;inset:0;width:100cqw;height:100cqh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--b);overflow:hidden}
+.ekran>.tlo{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.kontur{fill:none;stroke:var(--b);stroke-width:7}.ekran form{display:contents}
+.lewa{position:absolute;left:var(--odstep);bottom:var(--odstep);width:clamp(260px,25cqw,400px);display:grid;gap:16px;justify-items:start}
+.pas{position:absolute;left:calc(var(--odstep) + clamp(260px,25cqw,400px) + clamp(28px,5cqw,88px));right:var(--odstep);bottom:var(--odstep);display:flex;flex-wrap:wrap;gap:20px clamp(30px,4cqw,76px);align-items:end}
+.lewa h2{font-size:clamp(24px,2.1cqw,34px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+
+#menu{transition:opacity .5s}#menu.odjazd{opacity:0;pointer-events:none}#menu .lewa{gap:26px}
+#znak{display:block;height:min(50cqh,520px);max-width:100%;margin-left:-4px}
+#stan{min-height:1.45em;max-width:34ch}#menu[data-faza=gotowe] #stan,#menu:not([data-faza=gotowe]) :is(.wybor,.pas){display:none}
+#menu .pas{display:grid;grid-template-columns:repeat(2,max-content);justify-content:end;align-items:start;gap:20px clamp(40px,4.5cqw,84px)}.zasada{grid-column:1/-1;width:0;min-width:100%;font-weight:700;text-wrap:balance}
+.klawisze{display:grid;grid-template-columns:auto auto;gap:5px 14px;font-size:15px;line-height:1.3;white-space:nowrap}
+@container(max-width:1180px){#menu .pas{grid-template-columns:max-content}.klawisze.bezd{grid-template-columns:5.8em auto}.klawisze.pd{grid-template-columns:7em auto}}
+@container(max-width:860px){#menu .pas{justify-content:start}}
+
+dialog{overscroll-behavior:contain;transition-property:opacity,display,overlay;transition-duration:.3s;transition-timing-function:ease-out;transition-behavior:allow-discrete;opacity:0}
+dialog[open]{opacity:1;@starting-style{opacity:0}}dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:none}
+#w-licz{display:flex;align-items:baseline;gap:.12em;font-weight:700;font-size:clamp(80px,9.4cqw,156px);line-height:.8;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin-left:-.04em}#w-licz span{font-size:.22em;letter-spacing:0}
+#w-wzor{font-size:20px;font-variant-numeric:tabular-nums}#w-pow:empty{display:none}#wynik .wybor{margin-top:6px}
+#w-lista{display:flex;flex-wrap:wrap;gap:12px 38px;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.35}#w-lista li{opacity:.8}#w-lista b{display:block;font-size:25px;line-height:1.15}#w-lista .moj{opacity:1}#w-lista .moj b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;margin-bottom:5px}
+.pas .tyt{flex-basis:100%;font-weight:700}
+#slizg{fill:var(--b)}.chor{stroke:var(--b);stroke-width:3;fill:none;stroke-linejoin:round}.napis{font:700 18px Montserrat,sans-serif;fill:var(--b);font-variant-numeric:tabular-nums}
+
+:is(#pauza,#dzwieki) label{display:grid;gap:2px;width:clamp(170px,15cqw,230px);font-weight:700;font-size:15px}
+input[type=range]{--slider-track-size:4px;--slider-thumb-size:20px;--slider-fill-color:var(--b);--slider-track-color:rgb(255 255 255/.42);--slider-progress:calc((var(--control-value,0) - var(--attr-min,0))/(var(--attr-max,1) - var(--attr-min,0))*100%);appearance:none;width:100%;height:36px;margin:0;padding:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:var(--slider-track-size);background:linear-gradient(to right,var(--slider-fill-color) var(--slider-progress),var(--slider-track-color) var(--slider-progress))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:var(--slider-thumb-size);margin-block-start:calc((var(--slider-track-size) - var(--slider-thumb-size))/2);background:var(--slider-fill-color);border:0;border-radius:0}
+input[type=range]::-moz-range-track{height:var(--slider-track-size);background:var(--slider-track-color)}
+input[type=range]::-moz-range-progress{height:var(--slider-track-size);background:var(--slider-fill-color)}
+input[type=range]::-moz-range-thumb{width:12px;height:var(--slider-thumb-size);background:var(--slider-fill-color);border:0;border-radius:0}
+
+/* w trakcie gry wszystko siedzi u góry, na ciemnym niebie */
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;font-variant-numeric:tabular-nums;filter:drop-shadow(0 0 1px rgb(0 0 0/.45)) drop-shadow(0 1px 7px rgb(0 0 0/.5))}.gra #hud{opacity:1}body:has(dialog[open]) #hud{opacity:0}
+#licz{position:absolute;left:36px;top:30px;width:310px;display:none}#hud:is([data-stan=zjazd],[data-stan=koniec]) #licz{display:block}
+#licz .rzad{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}#licz b{font-size:56px;line-height:1;letter-spacing:-.035em}#licz span{font-size:17px;margin-left:5px}
+#licz svg{display:block;width:100%;height:68px;margin-top:4px;overflow:visible}#licz .tor{fill:none;stroke:var(--b);stroke-width:4.5}#licz .rek{stroke:var(--b);stroke-width:2.2;fill:none;stroke-linejoin:round}#licz .san{fill:var(--b)}
+#rek{position:absolute;left:36px;top:32px;font-weight:700;font-size:18px;line-height:1}#hud:not([data-stan=idzie]) #rek{display:none}
+#oddech{position:absolute;left:36px;top:66px;display:flex;gap:14px;align-items:center;font-weight:700;font-size:18px;line-height:1}#oddech.pelny{display:none}
+#oddech i{display:block;width:146px;height:17px;--n:calc(var(--k,1)*100%);background:linear-gradient(to right,var(--b) var(--n),rgb(255 255 255/.26) var(--n));mask:repeating-linear-gradient(to right,#000 0 9px,transparent 9px 15.22px)}
+#pod,#wola{position:absolute;left:50%;translate:-50% 0;max-width:min(60cqw,60ch);text-align:center;visibility:hidden;text-wrap:balance}#pod.jest,#wola.jest{visibility:visible}
+#skok{position:absolute;left:50%;top:23cqh;translate:-50% 0;font-weight:700;font-size:34px;line-height:1.1;letter-spacing:-.015em;white-space:nowrap;opacity:0;transition:opacity .3s}#skok.jest{opacity:1;transition-duration:.08s}
+#celownik{position:absolute;left:50%;top:50%;width:7px;height:7px;translate:-50% -50%;border-radius:50%;background:var(--b);opacity:0}#celownik.jest{opacity:.85}
+#pod{top:32px;font-size:19px;line-height:1.3}#wola{top:76px;font-weight:700;font-size:25px;line-height:1.2}
+
+@container(max-width:860px){.lewa{bottom:auto;top:12cqh;width:calc(100cqw - 2*var(--odstep))}.pas{left:var(--odstep)}#znak{height:32cqh}#w-lista li:nth-child(n+4){display:none}#licz{width:240px}#pod{top:120px;max-width:90cqw}#wola{top:170px;max-width:90cqw}}
+@container(max-height:660px){.lewa{gap:9px}#menu .lewa{gap:14px}#znak{height:46cqh}.wybor button{padding:5px 0}#w-lista li:nth-child(n+4){display:none}}
+/* niski ekran w poziomie, czyli telefon: dwie kolumny obok siebie, nic nie może wejść na przycisk */
+@container(max-height:520px) and (orientation:landscape){.lewa,#menu .lewa{top:auto;bottom:clamp(14px,5cqh,26px);left:calc(var(--odstep) + var(--sl));width:min(40cqw,330px);gap:clamp(6px,2.4cqh,12px)}.pas{left:calc(var(--odstep) + var(--sl) + min(40cqw,330px) + 3.4cqw);right:calc(var(--odstep) + var(--sr));bottom:clamp(14px,5cqh,26px);gap:12px 26px}
+#znak{height:min(54cqh,230px)}#menu .pas{display:flex;flex-direction:column;align-items:flex-start;gap:14px}.zasada{width:auto;min-width:0}.klawisze,.klawisze.bezd,.klawisze.pd{grid-template-columns:auto auto;white-space:normal;font-size:clamp(12.5px,1.9cqw,15px);gap:4px 12px}.klawisze dt{white-space:nowrap}.lewa h2{font-size:clamp(19px,3cqw,26px)}.wybor button{font-size:clamp(15px,2.5cqw,23px);white-space:nowrap}#w-licz{font-size:clamp(56px,19cqh,96px)}#w-wzor{font-size:17px}#w-lista{gap:8px 24px;font-size:13px}#w-lista b{font-size:20px}}
+@container(max-width:640px) and (max-height:520px) and (orientation:landscape){#wynik .wybor button{font-size:clamp(13px,2.5cqw,16px)}#wynik .wybor button:focus::before{width:34px}#wynik .lewa{width:46cqw}#wynik .pas{left:calc(var(--odstep) + var(--sl) + 46cqw + 3cqw)}}
+@container(max-height:330px) and (orientation:landscape){#wynik .lewa{gap:5px}#wynik .lewa h2{font-size:14.5px;line-height:1.15}#w-wzor{font-size:14px;white-space:nowrap}#w-styl,#w-pow{font-size:12.5px;line-height:1.2}#wynik .wybor{margin-top:0}#wynik .wybor button{padding:3px 0}}
+.wybor{position:relative;z-index:2}.pas .zasada,.pas .klawisze{pointer-events:none}
+/* przycisk startu: ramka i strzałka, która delikatnie zaprasza do kliknięcia */
+.jezyk{position:absolute;z-index:3;top:calc(var(--odstep)*.55);right:calc(var(--odstep) - 12px);display:flex}.jezyk button{min-width:48px;min-height:44px;padding:0 12px;background:none;border:0;color:#fff;font:700 17px/1 Montserrat,sans-serif;text-shadow:0 1px 10px #0007;opacity:.7;cursor:pointer}.jezyk button[aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}.jezyk button:hover{opacity:1}.jezyk button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:8px;opacity:1}.dotyk .jezyk{right:calc(var(--odstep) - 12px + var(--sr))}
+#menu #graj{opacity:1;white-space:nowrap;padding:.62em 1.05em .62em 1em;border:3px solid #fff;border-radius:10px;font-size:clamp(23px,2cqw,31px);text-shadow:0 1px 10px #0007}
+#menu #graj::before{width:78px}#menu #graj::after{content:"";width:1.25em;height:.9em;margin-left:.65em;background:#fff;mask:var(--strz) center/contain no-repeat;animation:strzalka 1.2s ease-in-out infinite alternate}
+#menu #graj:hover,#menu #graj:focus-visible{text-decoration:none;box-shadow:inset 0 0 0 2px #fff}
+@keyframes strzalka{from{transform:translateX(-3px)}to{transform:translateX(7px)}}
+@container(max-height:520px) and (orientation:landscape){#menu .lewa{display:flex;flex-direction:column;align-items:flex-start;max-height:calc(100cqh - clamp(14px,5cqh,26px) - 12px)}#menu .lewa>*{flex:none}#menu #znak{flex:0 1 auto;min-height:0}#menu #graj{padding:.5em .8em;font-size:clamp(17px,2.6cqw,24px);border-width:2.5px}#menu #graj::before{width:clamp(46px,8cqw,72px);mask-size:clamp(38px,6.6cqw,60px) auto}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}#menu #graj::after{animation:none}}
+
+/* dotyk: cienkie białe okręgi, bez wypełnień */
+#dotyk{position:fixed;inset:0;pointer-events:none;display:none;filter:drop-shadow(0 0 1px rgb(0 0 0/.5)) drop-shadow(0 1px 6px rgb(0 0 0/.5))}.dotyk .gra #dotyk{display:block}.dotyk body:has(dialog[open]) #dotyk{display:none}
+#dotyk button{position:absolute;display:grid;place-items:center;width:88px;height:88px;padding:0;border:2.5px solid var(--b);border-radius:50%;background:none;pointer-events:auto;touch-action:none;opacity:.85}#dotyk button.wcis{opacity:1;border-width:5px;scale:.95}#dotyk svg{display:block;fill:none;stroke:var(--b);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#d-skok,#d-nogi{right:calc(30px + var(--sr));bottom:30px}#dotyk #d-ham,#dotyk #d-brzuch{right:calc(136px + var(--sr));bottom:30px;width:72px;height:72px}#dotyk #d-orzel{right:calc(38px + var(--sr));bottom:136px;width:72px;height:72px}#dotyk #d-kula{right:calc(136px + var(--sr));bottom:120px;width:72px;height:72px}#dotyk #d-pies{right:calc(232px + var(--sr));bottom:76px;width:72px;height:72px}#dotyk #d-pauza{right:calc(18px + var(--sr));top:14px;width:52px;height:52px;border:0}#dotyk #d-skok svg{fill:var(--b);stroke:none}
+#dotyk button:not(#d-pauza){visibility:hidden}#hud[data-stan=idzie]~#dotyk :is(#d-skok,#d-brzuch,#d-orzel,#d-kula),#hud[data-stan=zjazd]~#dotyk :is(#d-nogi,#d-ham),#hud[data-stan=idzie]:is([data-pies=blisko],[data-pies=glaszcze])~#dotyk #d-pies{visibility:visible}#hud[data-pies=glaszcze]~#dotyk #d-pies{right:calc(30px + var(--sr));bottom:30px;width:88px;height:88px}#hud[data-pies=glaszcze]~#dotyk :is(#d-skok,#d-brzuch,#d-orzel,#d-kula){visibility:hidden}
+#galka{position:absolute;left:calc(100px + var(--sl));bottom:-14px;width:0;height:0;opacity:.5}#galka::before{content:"";position:absolute;inset:-56px;border:2.5px solid var(--b);border-radius:50%}#galka:not(.jest){bottom:92px}#galka i{position:absolute;inset:-21px;border-radius:50%;background:var(--b)}#galka.jest{opacity:.9}#galka.bieg::before{border-style:dashed}
+.dotyk .bezd,:root:not(.dotyk) .zd{display:none!important}.dotyk #licz,.dotyk #rek,.dotyk #oddech{left:calc(28px + var(--sl))}.dotyk .lewa{left:calc(var(--odstep) + var(--sl))}.dotyk .pas{right:calc(var(--odstep) + var(--sr))}
+.dotyk .wybor button{min-height:44px}.dotyk #licz{top:16px;width:220px}.dotyk #licz b{font-size:42px}.dotyk #licz svg{height:48px}.dotyk #rek{top:20px}.dotyk #oddech{top:50px}.dotyk #pod{top:18px;font-size:17px;max-width:54cqw}.dotyk #wola{top:48px;font-size:20px;max-width:54cqw}
+/* pad: opisy guzików zależą od tego, jaki to pad (pad.js), a zaznaczoną pozycję widać z kanapy */
+.pad :is(.bezd,.zd),:root:not(.pad) .pd,.pad.kliknal .cicho,.dotyk:not(.pad) .mysz,.pad #dotyk{display:none!important}.pad .gra #kadr{cursor:none}.cicho{grid-column:1/-1;width:0;min-width:100%;font-size:15px}
+.g-a::before{content:"A"}.g-b::before{content:"B"}.g-x::before{content:"X"}.g-y::before{content:"Y"}.g-lt::before{content:"LT"}.g-rt::before{content:"RT"}.g-wstecz::before{content:"View"}.g-start::before{content:"Menu"}
+[data-pad=ps] .g-a::before{content:"✕"}[data-pad=ps] .g-b::before{content:"○"}[data-pad=ps] .g-x::before{content:"□"}[data-pad=ps] .g-y::before{content:"△"}[data-pad=ps] .g-lt::before{content:"L2"}[data-pad=ps] .g-rt::before{content:"R2"}[data-pad=ps] .g-wstecz::before{content:"Create / Share"}[data-pad=ps] .g-start::before{content:"Options"}
+[data-pad=nin] .g-a::before{content:"B"}[data-pad=nin] .g-b::before{content:"A"}[data-pad=nin] .g-x::before{content:"Y"}[data-pad=nin] .g-y::before{content:"X"}[data-pad=nin] .g-lt::before{content:"ZL"}[data-pad=nin] .g-rt::before{content:"ZR"}[data-pad=nin] .g-wstecz::before{content:"−"}[data-pad=nin] .g-start::before{content:"+"}
+.pad .ekran :is(button,input):not(.wybor>button):focus{outline:2px solid #fff;outline-offset:3px;border-radius:4px;opacity:1}
+
+/* wspólne rekordy: widać je dopiero, gdy serwer odpowie (rekordy.js) */
+:root:not(.wspolne) :is(#b-rekordy,#b-rekordy2,.czyje,.nick,#w-msc){display:none!important}body:has(:is(#rekordy,#znajdka,#dzwieki)[open]) :is(#menu,#pauza){opacity:0}
+#znajdka{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:0 1px 10px #0009}#znajdka:active{cursor:grabbing}#z-opis{font-size:19px;line-height:1.4;text-wrap:pretty}#z-ile{font-size:15px;opacity:.8;font-variant-numeric:tabular-nums}#z-obr{position:absolute;right:calc(var(--odstep) + var(--sr));bottom:var(--odstep);font-size:15px;opacity:.8}
+.czyje{display:flex;gap:6px;margin-left:-10px}.czyje button{min-height:44px;padding:0 10px;background:none;border:0;font-weight:700;font-size:15px;opacity:.7;cursor:pointer}.czyje button[aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}.czyje button:hover{opacity:1}
+#wynik .pas .tyt:has(~.czyje){flex-basis:auto}#w-msc{font-size:15px;align-self:center}#wynik .pas{align-items:center}#w-lista{flex-basis:100%}#w-lista span{display:block}
+.nick{display:grid;gap:4px;justify-items:start}.nick label{font-weight:700}#wynik .nick label{font-size:clamp(19px,1.6cqw,25px);line-height:1.2}#wynik .nick,#wynik.pyta .pas>:not(.nick){display:none}#wynik.pyta .nick{display:grid}
+.nick input{width:min(260px,60cqw);height:44px;padding:0 2px;background:none;border:0;border-bottom:3px solid var(--b);border-radius:0;font-weight:700;font-size:20px;user-select:text;-webkit-user-select:text;touch-action:auto}.nick input:focus{outline:0;border-bottom-width:5px}.nick input[aria-invalid=true]{border-bottom-style:dashed}
+.nick .rzadek{display:flex;gap:8px 26px;align-items:center}.nick .rzadek button{min-height:44px;padding:0;background:none;border:0;font-weight:700;font-size:17px;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}#w-pomin{opacity:.8}.info{min-height:1.45em;font-size:15px}#pauza .nick label{display:block;width:auto}#pauza .nick input{width:200px;height:36px;font-size:17px}#pauza .nick .rzadek{gap:16px}#pauza .nick .info:empty{display:none}
+#rekordy{--wys:min(60cqh,560px)}#rekordy .pas{display:block;height:var(--wys)}#rekordy .lewa{bottom:auto;top:calc(100cqh - var(--odstep) - var(--wys) - 34px)}#r-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(10,auto);grid-auto-flow:column;align-content:start;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#fff8 transparent;column-gap:clamp(30px,4cqw,70px);padding-right:10px;font-variant-numeric:tabular-nums}
+#r-lista li{display:grid;grid-template-columns:2em 1fr auto;gap:0 8px;padding:5px 0;line-height:1.25}#r-lista i{font-style:normal;opacity:.8}#r-lista span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#r-lista small{grid-column:2/-1;font-size:13px;opacity:.8}#r-lista .moj span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+#r-lista button{padding:0;background:none;border:0;font-weight:700;cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:2px;text-underline-offset:4px}#r-lista button:is(:hover,[aria-pressed=true]){text-decoration-style:solid}#r-lista button[aria-pressed=true]::before{content:"";display:inline-block;width:36px;height:12px;margin-right:6px;background:var(--b);mask:var(--mask) left center/36px 12px no-repeat}#r-lista button:focus-visible{outline-offset:-2px}#r-duch{font-size:15px;text-wrap:balance}#r-duch:empty{display:none}
+:is(#pauza,#dzwieki) .znacz{display:flex;align-items:center;gap:12px;min-height:44px;width:auto;cursor:pointer}.znacz input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:3px solid var(--b);display:grid;place-items:center;cursor:pointer}.znacz input:checked::before{content:"";width:12px;height:12px;background:var(--b)}
+#menu #b-rekordy,.gorki button{font-size:clamp(18px,1.5cqw,23px)}.gorki{display:flex;gap:4px 28px;margin-bottom:12px}.gorki button{min-height:44px;white-space:nowrap;opacity:.7;text-shadow:0 1px 10px #0007}.jab .nas,.jab #dotyk #d-brzuch,.jab #hud #rek,.jab #wynik .pas{display:none}#dzwieki .pas{display:grid;grid-template-columns:repeat(3,max-content);gap:8px clamp(28px,4cqw,64px)}#dzwieki .caly{grid-column:1/-1;margin-bottom:10px}#d-opis{font-size:15px;text-wrap:balance}:is(.slizg button,#b-dzwieki,#b-grafika){padding:0;background:none;border:0;font-weight:700;cursor:pointer}#pauza .slizg{margin:0;align-self:center}:is(#b-dzwieki,#b-grafika){min-height:44px;align-self:center;font-size:clamp(16px,1.4cqw,20px);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-shadow:0 1px 10px #0007}#b-dzwieki:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}.gorki button::before{display:none}.gorki button[aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px;cursor:default}.gorki button:hover{opacity:1}.gorki button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+@container(max-width:860px){#w-lista li.moj{display:block!important}#rekordy .lewa{top:12cqh}}
+@container(max-width:1100px){#r-lista{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}}
+@container(max-height:660px){#w-lista li.moj{display:block!important}}
+@container(max-height:520px) and (orientation:landscape){#rekordy{--wys:78cqh}#rekordy .lewa{top:14cqh;bottom:auto}#w-msc,.czyje button{font-size:13px}.nick{gap:2px}.nick .rzadek{gap:4px 20px}#menu .lewa .wybor{gap:0}#menu #b-rekordy{font-size:clamp(15px,2.2cqw,20px)}#menu .gorki{gap:20px;margin-bottom:2px}#menu .gorki button{font-size:clamp(14px,2cqw,18px)}}
+@container(max-height:520px) and (orientation:landscape){#pauza .pas{gap:4px 24px}#pauza .pas>label{width:min(160px,20cqw);font-size:14px}#pauza .znacz{gap:9px}#pauza .wybor button{padding:3px 0}}
+/* niska strona z otwartą klawiaturą ekranową: zostaje samo pole */
+@container(max-width:760px) and (orientation:landscape){#pauza .slizg{gap:4px 16px}#pauza .slizg button{font-size:15px}}
+@container(max-height:350px) and (orientation:landscape){#pauza :is(.znacz,.slizg button,#b-dzwieki,#b-grafika,.nick button){min-height:32px}#pauza .nick input{height:30px}#dzwieki .znacz{min-height:36px}}
+@container(max-height:300px) and (orientation:landscape){#pauza .tlo{display:none}}
+@container(max-width:610px) and (max-height:350px) and (orientation:landscape){#menu .zasada{font-size:13px}#menu .klawisze{font-size:12px}#menu .gorki{gap:14px}#menu .gorki button{font-size:13px}}
+@container(max-width:860px) and (orientation:portrait){#dzwieki .pas{grid-template-columns:repeat(2,max-content)}}
+@container(max-width:700px) and (max-height:520px) and (orientation:landscape){#dzwieki .pas{grid-template-columns:repeat(2,max-content)}#pauza .pas{gap:6px 20px}#pauza .pas>label{width:124px;font-size:12.5px;white-space:nowrap}#pauza .pas>.znacz{width:auto}#pauza .nick input{width:150px}}
+@container(max-width:860px) and (min-height:661px){#znak{height:22cqh}}
+@container(max-width:860px){#znajdka .lewa{top:auto;bottom:calc(var(--odstep) + 30px)}}
+@container(max-height:520px) and (orientation:landscape){#z-opis{font-size:15px;line-height:1.3}#z-ile,#z-obr{font-size:13px}#z-obr{bottom:clamp(14px,5cqh,26px)}}
+@container(max-height:260px){dialog.ekran:has(.nick input:focus) :is(.lewa,.tlo,.jezyk){display:none}dialog.ekran:has(.nick input:focus) .pas{left:calc(var(--odstep) + var(--sl));bottom:8px}#pauza:has(.nick input:focus) .pas>label{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sanki" viewBox="-116 -56 232 74" overflow="visible"><path transform="rotate(-32.9) translate(-601 -553)" fill-rule="evenodd" d="{{SAN}}"/></symbol></svg>
+<canvas id="kadr" tabindex="-1" aria-label="Gra: zimowe podwórko widziane oczami chłopca z sankami"></canvas>
+<div id="hud" data-stan="menu">
+  <div id="rek"></div>
+  <div id="licz"><div class="rzad"><div><b id="km">0</b><span>km/h</span></div><div><b id="m">0</b><span>m</span></div></div><svg viewBox="0 0 282 62" aria-hidden="true"><path class="tor" d="M0 18C50 20 80 26 134 39S226 58 282 58"/><g class="rek"></g><use class="san" href="#sanki" width="48" height="15.3"/></svg></div>
+  <div id="oddech" class="pelny">Oddech<i></i></div>
+  <p id="wola"></p><p id="skok" role="status"></p><i id="celownik"></i><p id="pod" role="status"></p>
+</div>
+<div id="dotyk">
+  <div id="galka"><i></i></div>
+  <button id="d-ham" aria-label="Hamuj"><svg width="36" height="36" viewBox="0 0 36 36"><path d="M18 5v17M10 15l8 8l8-8M6 31h24"/></svg></button><button id="d-nogi" aria-label="Odpychaj się"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M10 22l12-12l12 12M10 35l12-12l12 12"/></svg></button><button id="d-skok" aria-label="Wskocz na sanki"><svg width="62" height="22"><use href="#sanki" width="62" height="20"/></svg></button><button id="d-brzuch" aria-label="Wskocz na brzuch"><svg width="50" height="34" viewBox="0 0 50 34"><circle cx="41" cy="8" r="4.6" fill="#fff" stroke="none"/><path d="M4 13H30L40 17"/><g fill="#fff" stroke="none"><use href="#sanki" x="2" y="18" width="46" height="15"/></g></svg></button><button id="d-orzel" aria-label="Zrób orzełka"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="7" r="4.4" fill="#fff" stroke="none"/><path d="M20 15v10M20 17L5 9M20 17L35 9M20 25L11 36M20 25L29 36"/></svg></button><button id="d-pies" aria-label="Pogłaszcz psa"><svg width="38" height="36" viewBox="0 0 38 36"><g fill="#fff" stroke="none"><ellipse cx="6" cy="16" rx="3.6" ry="5" transform="rotate(-24 6 16)"/><ellipse cx="14" cy="8" rx="3.8" ry="5.6" transform="rotate(-8 14 8)"/><ellipse cx="24" cy="8" rx="3.8" ry="5.6" transform="rotate(8 24 8)"/><ellipse cx="32" cy="16" rx="3.6" ry="5" transform="rotate(24 32 16)"/><path d="M19 16c5 0 10 7 10 12 0 4-4 5-10 4-6 1-10 0-10-4 0-5 5-12 10-12z"/></g></svg></button><button id="d-kula" aria-label="Śnieżka: przytrzymaj i puść"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="22" cy="14" r="8.5" fill="#fff" stroke="none"/><path d="M4 31l7-7M4 20l4-4M15 32l4-4"/></svg></button><button id="d-pauza" aria-label="Pauza"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M8 4v18M18 4v18"/></svg></button>
+</div>
+<main id="menu" class="ekran" data-faza="wczytuje">
+  <div class="lewa">
+    <h1 class="ukryty">Sanki ’90</h1>
+    <svg id="znak" viewBox="278 254 466 514" preserveAspectRatio="xMinYMid meet" fill="#fff" aria-hidden="true"><path d="{{BLOKI}}"/><path d="{{STOK}}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="15.2"/><path id="stok" d="{{STOK}}" fill="none" stroke="#fff" stroke-width="15.2" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><path class="san" d="{{SAN}}" fill-rule="evenodd"/><path d="{{LITERY}}" fill-rule="evenodd"/></svg>
+    <p id="stan" role="status">Wczytuję</p>
+    <div class="wybor"><div class="gorki" role="group" aria-label="Wybór górki"><button {{GORKA_1}}>Górka pod blokiem</button><button {{GORKA_2}}>Górka Wieloryb</button></div><div class="gorki slizg" role="group" aria-label="Na czym zjeżdżasz"><button type="button" data-jab="0" aria-pressed="true">Sanki</button><button type="button" data-jab="1" aria-pressed="false">Jabłuszko</button><button type="button" data-jab="2" aria-pressed="false">Nartosanki</button></div><button id="graj">Na górkę</button><button id="b-rekordy">Rekordy</button></div>
+  </div>
+  <div class="pas"><p class="zasada">{{ZASADA}}</p>
+    <dl class="klawisze bezd"><dt><kbd>W A S D</kbd></dt><dd>idziesz, patrzysz myszą</dd><dt><kbd>Shift</kbd></dt><dd>biegniesz</dd><dt><kbd>Spacja</kbd></dt><dd>wskakujesz na siedząco</dd><dt class="nas"><kbd>E</kbd></dt><dd class="nas">wskakujesz na brzuch</dd><dt><kbd>Q</kbd></dt><dd>robisz orzełka</dd><dt><kbd>G</kbd></dt><dd>głaszczesz psa</dd><dt><kbd>F</kbd> lub mysz</dt><dd>lepisz śnieżkę, puść, żeby rzucić</dd></dl>
+    <dl class="klawisze bezd"><dt><kbd>W</kbd></dt><dd>odpychasz się</dd><dt><kbd>A D</kbd></dt><dd>skręcasz w zjeździe</dd><dt><kbd>S</kbd></dt><dd>hamujesz</dd><dt><kbd>K</kbd></dt><dd>zaglądasz do kieszeni</dd><dt><kbd>Esc</kbd></dt><dd>pauza</dd></dl>
+    <dl class="klawisze pd"><dt><b>Lewa gałka</b></dt><dd>idziesz</dd><dt><kbd class="g-lt"></kbd></dt><dd>biegniesz</dd><dt><b>Prawa gałka</b></dt><dd>rozglądasz się</dd><dt><kbd class="g-a"></kbd></dt><dd>wskakujesz na siedząco</dd><dt class="nas"><kbd class="g-x"></kbd></dt><dd class="nas">wskakujesz na brzuch</dd><dt><kbd class="g-y"></kbd></dt><dd>robisz orzełka</dd><dt><kbd class="g-b"></kbd></dt><dd>głaszczesz psa</dd><dt><kbd class="g-rt"></kbd></dt><dd>lepisz śnieżkę, puść, żeby rzucić</dd></dl>
+    <dl class="klawisze pd"><dt><kbd class="g-a"></kbd></dt><dd>odpychasz się</dd><dt><b>Lewa gałka</b></dt><dd>skręcasz w zjeździe</dd><dt><kbd class="g-b"></kbd></dt><dd>hamujesz</dd><dt><kbd class="g-wstecz"></kbd></dt><dd>zaglądasz do kieszeni</dd><dt><kbd class="g-start"></kbd></dt><dd>pauza</dd></dl>
+    <p class="cicho pd">Kliknij raz myszą albo naciśnij klawisz, żeby włączyć dźwięk.</p>
+    <dl class="klawisze zd"><dt><b>Lewy kciuk</b></dt><dd>idziesz, poza okrąg biegniesz</dd><dt><b>Prawy kciuk</b></dt><dd>rozglądasz się</dd><dt><b>W zjeździe</b></dt><dd>skręcasz, odpychasz się i hamujesz</dd></dl></div>
+  <div class="jezyk" role="group" aria-label="Język"><button type="button" lang="pl" title="Polski">PL</button><button type="button" lang="en" title="English">EN</button></div>
+</main>
+<dialog id="dzwieki" class="ekran" aria-labelledby="d-tyt"><svg class="tlo" aria-hidden="true"><path class="kontur"/></svg><form method="dialog">
+  <div class="lewa"><h2 id="d-tyt">Dźwięki</h2><p id="d-opis">Odznacz to, czego nie chcesz słyszeć.</p><div class="wybor"><button value="wroc" autofocus>Wracam</button></div></div>
+  <div class="pas"><label class="caly">Głośność<input id="glos" type="range" min="0" max="1" step=".02"></label><label class="znacz"><input type="checkbox" data-dz="rozmowy">Rozmowy</label><label class="znacz"><input type="checkbox" data-dz="fajerwerki">Fajerwerki</label><label class="znacz"><input type="checkbox" data-dz="pies">Pies</label><label class="znacz"><input type="checkbox" data-dz="auta">Auta</label><label class="znacz"><input type="checkbox" data-dz="osiedle">Osiedle</label><label class="znacz"><input type="checkbox" data-dz="oddech">Oddech</label></div></form></dialog>
+<dialog id="wynik" class="ekran" aria-labelledby="w-tyt"><svg class="tlo" aria-hidden="true"><path class="kontur"/><g id="choragwie"></g><use id="slizg" href="#sanki" width="116" height="37"/></svg><form method="dialog">
+  <div class="lewa"><h2 id="w-tyt"></h2><p id="w-licz"><b id="w-pkt">0</b><span>pkt</span></p><p id="w-wzor"><span id="w-m"></span> × <span id="w-k"></span></p><p id="w-styl"></p><p id="w-pow"></p><div class="wybor"><button value="szczyt" autofocus>Jeszcze raz ze szczytu</button><button value="wstan">Wracam pieszo</button></div></div>
+  <div class="pas"><p class="tyt" id="w-naj"{{BEZ_REKORDOW}}>Najlepsze zjazdy</p><div class="czyje" role="group" aria-labelledby="w-naj"><button type="button" id="w-moje">Twoje</button><button type="button" id="w-wsz">Wszyscy</button></div><p id="w-msc" role="status"></p><ol id="w-lista"{{BEZ_REKORDOW}} aria-labelledby="w-naj"></ol>
+    <div class="nick"><label for="w-nick">Twój nick w rekordach</label><p>Nick zobaczą wszyscy gracze.</p><input id="w-nick" form="f-nick" name="nick" type="text" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-invalid="false"><div class="rzadek"><button type="submit" form="f-nick" id="w-zapisz">Zapisz wynik</button><button type="button" id="w-pomin">Pomiń</button></div><p id="w-info" class="info" role="status"></p></div></div></form><form id="f-nick" novalidate></form></dialog>
+<dialog id="rekordy" class="ekran" aria-labelledby="r-tyt"><svg class="tlo" aria-hidden="true"><path class="kontur"/></svg><form method="dialog">
+  <div class="lewa"><h2 id="r-tyt">Rekordy</h2><p id="r-msc" role="status"></p><p id="r-duch" role="status"></p><div class="wybor"><button value="wroc" autofocus>Wracam</button></div></div>
+  <div class="pas"><ol id="r-lista" tabindex="0" aria-labelledby="r-tyt"></ol></div></form></dialog>
+<dialog id="znajdka" class="ekran" aria-labelledby="z-tyt" aria-describedby="z-opis"><form method="dialog">
+  <div class="lewa"><h2 id="z-tyt"></h2><p id="z-opis"></p><p id="z-ile"></p><div class="wybor"><button value="kieszen" id="z-schowaj" autofocus></button><button type="button" id="z-nast" hidden>Następna</button><button value="rzut">Wyrzuć</button></div></div>
+  <p id="z-obr"><span class="bezd">Przeciągnij myszą, żeby obrócić</span><span class="zd">Przeciągnij palcem, żeby obrócić</span><span class="pd">Prawą gałką obracasz</span></p></form></dialog>
+<dialog id="pauza" class="ekran" aria-labelledby="p-tyt"><svg class="tlo" aria-hidden="true"><path class="kontur"/></svg><form method="dialog">
+  <div class="lewa"><h2 id="p-tyt">Pauza</h2><div class="wybor"><button value="graj" autofocus>Gram dalej</button><button value="szczyt">Na szczyt</button><button value="dol">Od początku</button><button type="button" id="b-rekordy2">Rekordy</button><button type="button" id="b-kieszen" hidden></button></div></div>
+  <div class="pas"><div class="gorki slizg" role="group" aria-label="Na czym zjeżdżasz"><button type="button" data-jab="0" aria-pressed="true">Sanki</button><button type="button" data-jab="1" aria-pressed="false">Jabłuszko</button><button type="button" data-jab="2" aria-pressed="false">Nartosanki</button></div><button type="button" id="b-dzwieki">Dźwięki</button><button type="button" id="b-grafika">Grafika</button><label><span class="bezd">Czułość myszy</span><span class="zd">Czułość patrzenia</span><span class="pd">Czułość patrzenia</span><input id="czul" type="range" min=".3" max="2.5" step=".05"></label><label>Drgania i rozmycie<input id="ruch" type="range" min="0" max="1.5" step=".05"></label><label class="znacz mysz"><input id="odwroc" type="checkbox"><span class="bezd">Odwrócona mysz</span><span class="pd">Odwrócone patrzenie</span></label><label class="znacz"{{BEZ_REKORDOW}}><input id="duchy" type="checkbox">Duchy graczy</label><div class="nick"><label for="p-nick">Nick w rekordach</label><div class="rzadek"><input id="p-nick" form="f-pnick" name="nick" type="text" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-invalid="false"><button type="submit" form="f-pnick">Zapisz</button></div><p id="p-info" class="info" role="status"></p></div></div>
+  <div class="jezyk" role="group" aria-label="Język"><button type="button" lang="pl" title="Polski">PL</button><button type="button" lang="en" title="English">EN</button></div></form><form id="f-pnick" novalidate></form></dialog>
+<!--DANE-->
+</body>
+</html>

@@ -1,0 +1,46 @@
+resoraki_gra.glb - gotowe (jeden resorak: czerwony maluch)
+
+PLIK
+  2,24 MB, bez Draco, meshopt i rozszerzen, tekstury JPEG w srodku. Metry, y w gore, przod patrzy w -z, kola stoja na y = 0, srodek w x i z.
+  Wezel resorak_1 nie ma obrotu ani skali. Bez szkieletu i animacji.
+
+WEZLY (srodek kola w metrach, wzgledem resorak_1)
+  resorak_1        3902 trojkaty   karoseria, szyby, zderzaki, podwozie, oski
+  |- kolo_pl        512   przednie lewe   -0.01086  0.0053  -0.01714
+  |- kolo_pp        512   przednie prawe   0.01086  0.0053  -0.01714
+  |- kolo_tl        512   tylne lewe      -0.01091  0.0053   0.01616
+  |- kolo_tp        512   tylne prawe      0.01091  0.0053   0.01616
+  Razem 5950 trojkatow (limit 6000). Strona lewa = x ujemne.
+  Krecenie kolem: rotation.x wezla. Jazda w przod (w strone -z) = kat ujemny, promien 5,3 mm.
+
+WYMIARY
+  27,1 x 25,2 x 56,7 mm (szerokosc x wysokosc x dlugosc). Na podwoziu jest napis 1:60; prawdziwy maluch w tej skali mialby 51 mm.
+
+MATERIAL (jeden: "resoraki"), atlas 2048 x 2048, ok. 27 pikseli na milimetr
+  resoraki_kolor      sRGB, bez wypieczonego swiatla i cieni
+  resoraki_normalne   OpenGL (+Y), styczne jak w MikkTSpace; w pliku nie ma atrybutu TANGENT
+  resoraki_orm        R = okluzja, G = szorstkosc, B = metalicznosc
+  Goly metal i zderzaki maja metalicznosc bliska 1: bez mapy otoczenia (scene.environment) wyjda w grze prawie czarne.
+  Szyby sa nieprzezroczyste (ciemne, blyszczace, z namalowanym zarysem foteli). Sniegu na modelu nie ma.
+
+TEKST DO GRY
+  Nazwa: Czerwony maluch
+  Opis:  Mały, ale własny. Lakier obity od piaskownicy, silnik z tyłu, jak w prawdziwym.
+
+NAPISY (zmyslone, zadnych znakow firmowych)
+  Podwozie: RESORAK / MADE IN POLAND / Nr 1 1:60. Tablica z tylu: RES 001 (czesciowo starta).
+  Czcionka: Inter, wbudowana w Blendera.
+
+SPRAWDZONE (osobny proces, dane wprost z pliku, potem import i rendery)
+  Liczba trojkatow, wymiary, kola na y = 0, srodek, brak rozszerzen, siatki zamkniete (0 otwartych krawedzi),
+  0 normalnych odwroconych wzgledem scianek, 0 scianek z lustrzanym UV. Rendery w rendery\ powstaly z tego GLB.
+
+ZNANE OGRANICZENIA
+  - Modelu nie uruchamiano jeszcze w three.js.
+  - Szczelina wokol podwozia, linie drzwi i wloty powietrza sa tylko w teksturze; patrzac bardzo z ukosa nie maja glebi.
+  - Opona ma 32 boki: przy kole na pol ekranu widac to lekko na obrysie.
+  - Pod gorna krawedzia tylnej szyby sa dwie drobne czerwone kreski (ok. 1 mm).
+
+SKRYPT
+  buduj_resoraki.bat buduje wszystko od nowa (ok. 10 minut, rendery na procesorze); --bez-renderu tylko GLB i blend.
+  W buduj_resoraki.py zostaly szkice czterech innych aut (radiowoz, klin, straz, krazownik). Nie sa dokonczone ani sprawdzone i domyslnie sie nie buduja.

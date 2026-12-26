@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+*.blend1
+*.blend2
+.env
+.env.*
+Thumbs.db
+desktop.ini
+Serwer/wklej_na_serwer.txt
+Jabluszko/tekstury/
+Nartosanki/tekstury/

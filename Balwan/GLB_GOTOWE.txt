@@ -1,0 +1,67 @@
+balwan_gra.glb - GOTOWE I SPRAWDZONE (wersja 2)
+
+TROJKATY  razem 27 935 (wierzcholkow 18 112), 14 wezlow = 14 wywolan rysowania
+ROZMIAR   2,84 MB, bez Draco/meshopt, bez rozszerzen, tekstury osadzone (JPEG)
+UKLAD     metry, y w gore, twarz w -z, snieg na y = 0, srodek x = z = 0; wysokosc 1,448, rozpietosc rak x = -0.54..0.54
+          lewa strona balwana (l) = -x, prawa (p) = +x
+
+WEZLY (wszystkie wprost pod scena, bez obrotu i skali; po dodaniu polozen balwan stoi zlozony)
+  nazwa            trojkaty   polozenie x y z                 opis
+  kula_dol           5370     0.0000   0.3220   0.0000        dolna kula, zanurzona 4 cm w sniegu
+  kula_srodek        7492     0.0000   0.8000   0.0000        srodkowa kula razem z oboma kolnierzami sniegu w spoinach
+  glowa              4750     0.0000   1.2460   0.0000
+  oczy                600    -0.0044   1.2989  -0.1793        dwa kawalki wegla
+  nos                 576     0.0000   1.2420  -0.2060        marchewka; poczatek tam, gdzie wchodzi w snieg
+  usta               1800    -0.0071   1.1460  -0.1859        6 kamykow
+  guziki_srodek       522    -0.0042   0.8190  -0.2533        3 guziki
+  guziki_dol          732    -0.0250   0.3194  -0.3174        2 guziki i 2 kamyki
+  reka_l              804    -0.2420   0.9050   0.0120        galaz z sekami; poczatek tam, gdzie wchodzi w dziure w sniegu
+  reka_p              804     0.2382   0.9031   0.0180
+  smieci_dol         1060     0.0000   0.3220   0.0000        trawa, patyczki, grudki ziemi; poczatek w srodku swojej kuli,
+  smieci_srodek       120     0.0000   0.8000   0.0000        wiec mozna je podpiac pod kule i toczyc razem z nia
+  smieci_glowa        117     0.0000   1.2460   0.0000
+  okruchy            3188     0.0000   0.0000   0.0000        bryłki dookola i niski wal sniegu, w ktorym siedzi dolna kula
+
+KULE (polozenie wezla = srodek kuli; os pionowa y)
+  nazwa         srodek y   promien w poziomie   dol y     gora y
+  kula_dol       0.322      0.367               -0.043     0.651
+  kula_srodek    0.800      0.283                0.547     1.106   (dol i gora razem z kolnierzami spoin)
+  glowa          1.246      0.224                1.001     1.448
+  Spoiny: kula_dol / kula_srodek na y = 0.597, kula_srodek / glowa na y = 1.047. Kule wchodza w siebie o ok. 10 cm.
+  Kazda jest zamknieta z kazdej strony. Bieguny schowane w spoinach sa lekko splaszczone, a snieg przy spoinie bardziej pokruszony.
+  Snieg wgnieciony w spoiny nalezy do kula_srodek: gdy glowa toczy sie sama, jest czysta, a kolnierze znikaja razem z kula.
+
+MATERIAL  jeden wspolny: Balwan (nieprzezroczysty, jednostronny), jeden atlas 2048 x 2048
+  balwan_kolor      sRGB, bez swiatla i cienia; snieg ok. 0.86-0.89 liniowo, lod i wglebienia niebieskoszare
+  balwan_normalne   przestrzen styczna, OpenGL (+Y)
+  balwan_orm        R = zacienienie, G = szorstkosc, B = metal (0)
+  Siatki maja POSITION, NORMAL, TEXCOORD_0 (float32, bez przeplotu) i indeksy uint16.
+  Bez TANGENT (nowosc w tej wersji): gra ich nie czyta, a zajmowalyby ok. 0,29 MB. Styczne licza sie z pochodnych UV.
+  W zacienieniu (kanal R) jest tez lagodny cien od sasiedniej kuli. Gdy kula stoi sama, przy biegunie zostaje delikatnie ciemniejszy pierscien (tylko w swietle otoczenia).
+
+ZMIANY WZGLEDEM PIERWSZEJ WERSJI
+  Nazwy, kolejnosc i polozenia wezlow sa identyczne. Wymiary roznia sie, bo zmienila sie rzezba sniegu:
+  promien kul w poziomie +1 do +2 mm, kula_srodek wyzsza o 2,4 cm (kolnierze), kula_dol i glowa o 0,8-0,9 cm.
+  1 spoiny       nierowny kolnierz z grudek i mostkow, miejscami z glebszymi, ciemniejszymi kieszeniami
+  2 powierzchnia platy i zlepy o postrzepionych krawedziach (ok. 0,5-11 cm), wglebienia, ziarno; bez obwodek wokol smieci
+  3 sylwetka     siatka kul zageszczana tam, gdzie rzezba jest najbardziej nierowna; gestsze kamyki, guziki i galezie
+  4 rece         nierowna, ciemna dziura zamiast kolnierzyka; kora ze spekaniami, sekami i pierscieniami, takze w geometrii
+  5 nos          zadnej czerwieni w teksturze sniegu; marchewka powyginana, z bliznami i nierownymi bruzdami
+
+SPRAWDZONE
+  - import w osobnym procesie Blendera: brak odwroconych bryl i trojkatow o zerowym polu; kule, oczy, nos, usta i guziki zamkniete
+  - Khronos glTF Validator: 0 bledow; jedyny rodzaj ostrzezenia to brak TANGENT (celowy)
+  - three.js GLTFLoader w node: 14 siatek pod scena, 27 935 trojkatow, polozenia jak wyzej (bez dekodowania obrazow i bez rysowania)
+  - rendery z GLB: cztery ujecia, twarz, noc pod ciepla lampa; dodatkowo zblizenia i trzy kule osobno
+  - nie sprawdzane: wyglad w samej grze
+
+ZNANE OGRANICZENIA
+  - Snieg w dziennym swietle nadal jest twardszy i bardziej szorstki niz na zdjeciu: tam przeswituje, zwykly material tego nie odda.
+  - Na zdjeciu spoiny maja kilka glebokich, wyraznych wnek; tutaj kolnierz jest rowniej wypelniony. Od przodu i z gory miejscami widac jeszcze krawedz gornej kuli.
+  - Z bardzo bliska na obrysie glowy, wegli i kamykow widac pojedyncze krotkie proste odcinki.
+  - Lekka ciepla poswiata przy nosie w renderach to swiatlo odbite od marchewki (Cycles), nie tekstura.
+  - Bryly na ziemi sa bardziej okragle niz na zdjeciu.
+  - Ust jest 6 kamykow, bo tyle widac na referencji od przodu.
+  - Otwarte brzegi maja tylko miejsca zakryte: poczatki zdzbel i galazek oraz spod walu sniegu. Po rozbiciu balwana mozna je zobaczyc od spodu.
+  - Wal sniegu w okruchach zaklada plaski grunt w promieniu ok. 0,4 m. Na stoku trzeba wezel pochylic albo schowac.
+  - Wegiel z boku siedzi ok. 2-3 cm blizej przodu niz na zdjeciu, bo ujecia referencji nie sa ze soba w pelni zgodne; zgodny jest widok od przodu.
