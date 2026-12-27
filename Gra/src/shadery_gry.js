@@ -13,7 +13,34 @@ const D = (s) => zam(s, S.DEPTH, DEPTH);
 // na wielkiej górce dalsze rejony toną we mgle: do 36 m jest czysto, dalej gęstnieje, a dołem bardziej niż górą
 const MG = DRUGA ? zam(zam(S.MGLA_F, 'min(lin(z)*L,260.)', 'min(lin(z)*L,420.)'), 'float tr=exp(-T*.0024*uFog);', 'float dT=max(T-36.,0.),tr=exp(-(T*.0024+.85*(1.-exp(-dT/58.))*mix(1.45,.85,smoothstep(0.,32.,uCam.y+d.y*T)))*uFog);') : S.MGLA_F;
 // lampy dalekie od promienia patrzenia nie dokładają się do mgły, więc ich nie licz
-export const MGLA_F = D(zam(MG, 'float h=sqrt(max(dot(l,l)-b*b,0.))+.10;', 'float h=sqrt(max(dot(l,l)-b*b,0.))+.10; if(h>70.||b<-h*2.) continue;')), POL_F = D(S.POL_F), ZLOZ_F = D(S.ZLOZ_F), AF_F = D(S.AF_F), SMUGA_F = DEPTH + SM;
+// Cykl od zmierzchu, 12 minut aktywnej gry. Zegar współdzielony z oknami.
+// Rozjaśniamy światło zastane przed dodaniem poświaty lamp, auta i fajerwerków.
+const doba = (mgla) => zam(zam(mgla, 'void main(){',
+  'uniform float uWiecz;\nvoid main(){'), 'if(z<1.) c=mix(amb,c,tr);', /* glsl */`
+  float faza = mod(uWiecz,720.) * (2.*PI/720.) + PI;
+  float wysokosc = sin(faza);
+  float dzien = smoothstep(-.16,.33,wysokosc);
+  float zorza = 1.-smoothstep(.0,.32,abs(wysokosc));
+  vec3 slonce = normalize(vec3(cos(faza),.52*wysokosc,-.42));
+  float kat = max(0.,dot(d,slonce));
+  float horyzont = exp(-max(d.y,0.)*4.);
+  vec3 blekit = mix(vec3(.10,.24,.47),vec3(.48,.60,.71),horyzont);
+  vec3 pora = mix(amb,blekit,dzien);
+  pora += zorza*horyzont*vec3(.42,.145,.048)*(.38+.62*kat);
+  if(z<1.){
+    float jasnosc = dot(c,vec3(.213,.715,.072));
+    vec3 chlod = vec3(.90,1.08,1.32);
+    vec3 odbite = dzien*(chlod*jasnosc + vec3(.023,.037,.058));
+    odbite += zorza*vec3(.38,.12,.035)*jasnosc;
+    c += odbite*(1.-smoothstep(.28,1.2,jasnosc));
+    c = mix(pora,c,tr);
+  } else {
+    float blask = smoothstep(-.09,.06,wysokosc);
+    c = mix(c,pora,max(dzien,zorza));
+    c += blask*vec3(1.,.74,.44)*(.26*pow(kat,48.)+1.6*smoothstep(.99972,.99989,kat));
+  }
+`);
+export const MGLA_F = D(zam(doba(MG), 'float h=sqrt(max(dot(l,l)-b*b,0.))+.10;', 'float h=sqrt(max(dot(l,l)-b*b,0.))+.10; if(h>70.||b<-h*2.) continue;')), POL_F = D(S.POL_F), ZLOZ_F = D(S.ZLOZ_F), AF_F = D(S.AF_F), SMUGA_F = DEPTH + SM;
 // obraz końcowy: śnieg na szkle załamuje i rozjaśnia to, co za nim
 let FI = zam(S.FINAL_F, 'uniform float uTime;', 'uniform float uTime; uniform sampler2D tSn;'); FI = zam(FI, 'float ca=uCA', 'vec4 sn=texture(tSn,vU); vec2 vv=vU+sn.gb*vec2(uRes.y/uRes.x,1.)*.9; float ca=uCA');
 FI = FI.replace('dst(vU,uDi+', 'dst(vv,uDi+').replace('vec2 u=dst(vU,uDi);', 'vec2 u=dst(vv,uDi);'); FI = zam(FI, 'c+=du*uFl;', 'c+=du*uFl; float sk=min(sn.r,1.); c=mix(c,bl*1.45+vec3(.125,.120,.124)+c*.10,sk*.92);');
