@@ -507,13 +507,20 @@ function sterowanie() {
 // ---------------------------------------------------------------- pętla
 let M0 = null, last = 0, akum = 0, klat = 0, okres = 0, dobre = 0, sufit = 1;
 function menuKamera(dt) { const k = DRUGA ? M2.MENU : M0.kamery[0], t = g.czas, a = REDUCE ? 0 : 1; cam.position.set(k.p[0] + a * Math.sin(t * .05) * 1.4, k.p[1] + .1 * a * Math.sin(t * .11), k.p[2]); eu.set(Math.asin(k.f[1] / Math.hypot(...k.f)) + .0012 * Math.sin(t * .8), Math.atan2(-k.f[0], -k.f[2]) + .02 * a * Math.sin(t * .05) + lim(cam.aspect - 1.2, 0, .5) * .44, 0); cam.quaternion.setFromEuler(eu); ST.mm = 27; ST.f = .4; ST.eksp = DRUGA ? .35 : 0; ST.smuga = 0; cam.fov = Math.max(34, 2 * Math.atan(18 / 27 / cam.aspect) * 180 / Math.PI); O.ostr = O.cel = 27; U.uBlisko.value = 1; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); kam.p.copy(cam.position); ruchKamery(dt); }
+import { ekipa } from './dzieci.js';
+let dzieci;
 function klatka(dt) {
   if (!g.pauza) {
     g.czas += dt; U.uTime.value = g.czas; const mn = g.stan === 'menu'; for (const r of RE) r.g.visible = !mn && !g.orz?.sameNogi; A.LINA.o.visible = !mn && !JB.jest; A.sanie.visible = !mn || true;
     if (mn) { menuKamera(dt); g.kond = 1; } else { spojrz(dt);
       const n = Math.max(1, Math.ceil(dt / .034)); for (let i = 0; i < n; i++) { const h = dt / n; if (g.stan === 'idzie') { if (g.siad > 0) { g.siad = Math.max(0, g.siad - h * 2.6); if (!g.siad) g.brz = S.brz = 0; } glaskanie(h); idz(h); if (g.stan === 'idzie') sankiZa(h); } else if (DRUGA && g.stan === 'poslizg') lezyNaLodzie(h); else if (g.stan === 'wskok') wskok(h); else if (g.stan === 'zjazd') zjazd(h); else if (g.stan === 'orzel') orzel(h); else if (g.stan === 'koniec') pokoniec(h); }
       kamera(dt); ostrosc(dt); hud(); }
-    J.krok(dt, !mn, A.sanie.position); piesKrok(dt); PN.krok(dt, { x: mn ? 99 : cam.position.x, z: mn ? 99 : cam.position.z, oczy: cam.position.y, gra: !mn }, A.sanie.position, swiatloW); balwanKrok(dt); SK.krok(dt, g.stan === 'idzie' && g.siad < .05 && !GP.stan); if (HEAD && window.T?.kamA) { const q = window.T.kamA, M = J.macierz(); cam.position.set(q[0], q[1], q[2]).applyMatrix4(M); cam.lookAt(tv.set(q[3], q[4], q[5]).applyMatrix4(M)); cam.fov = q[6] || 45; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); } znajdz(dt); FA.krok(dt, !mn); DU.krok(dt, g.stan); wieczorKrok(dt, !mn, REDUCE); otoczenie(dt); { const v = g.siad * (g.v || 0); sniegNaSzkle(dt, mn ? 8 : 7 + (1 - g.siad) * (g.v || 0) * 1.2 + v * 2.6, v); } A.czastkiKrok(dt); A.sladyRysuj();
+    J.krok(dt, !mn, A.sanie.position); piesKrok(dt); PN.krok(dt, { x: mn ? 99 : cam.position.x, z: mn ? 99 : cam.position.z, oczy: cam.position.y, gra: !mn }, A.sanie.position, swiatloW); balwanKrok(dt); SK.krok(dt, g.stan === 'idzie' && g.siad < .05 && !GP.stan); if (HEAD && window.T?.kamA) { const q = window.T.kamA, M = J.macierz(); cam.position.set(q[0], q[1], q[2]).applyMatrix4(M); cam.lookAt(tv.set(q[3], q[4], q[5]).applyMatrix4(M)); cam.fov = q[6] || 45; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); } znajdz(dt); FA.krok(dt, !mn); DU.krok(dt, g.stan);
+    if (!DRUGA && !qs.has('bezDzieci')) {
+      dzieci ??= ekipa(scene, wys);
+      dzieci(dt,!mn);
+    }
+    wieczorKrok(dt, !mn, REDUCE); otoczenie(dt); { const v = g.siad * (g.v || 0); sniegNaSzkle(dt, mn ? 8 : 7 + (1 - g.siad) * (g.v || 0) * 1.2 + v * 2.6, v); } A.czastkiKrok(dt); A.sladyRysuj();
   }
   g.jasno = Math.min(1, (g.jasno ?? 0) + dt * 1.6); ZN.widok(dt); const cel = ZN.oglada() ? 1 : document.querySelector('dialog[open]') ? .40 : g.stan === 'menu' ? .60 : 1; g.przyc = wyg(g.przyc ?? cel, cel, 5, dt); fade((REDUCE || HEAD ? 1 : gl3(g.jasno)) * g.przyc); rysuj(g.pauza ? 0 : dt);
 }
